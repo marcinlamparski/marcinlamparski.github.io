@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML od zera — kurs dla początkujących</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #EFF1EA;
+    --paper: #F8F8F4;
+    --ink: #1B231E;
+    --ink-soft: #4B564F;
+    --line: #D9DCD1;
+    --editor: #1E2822;
+    --editor-text: #E9ECE4;
+    --mustard: #D9A62B;
+    --mustard-deep: #9C7614;
+    --teal: #1F6E63;
+    --teal-deep: #164E46;
+    --coral: #C1443C;
+    --radius: 10px;
+    --maxw: 700px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    line-height:1.6;
+  }
+
+  h1,h2,h3,h4{
+    font-family:'Space Grotesk', sans-serif;
+    color:var(--ink);
+    line-height:1.15;
+    margin:0;
+  }
+
+  code, pre{ font-family:'JetBrains Mono', monospace; }
+  p code, li code, td code, summary code, .note code{
+    background:#E3E6DB;
+    padding:1px 6px;
+    border-radius:5px;
+    font-size:0.88em;
+  }
+
+  a{ color:var(--teal-deep); }
+
+  /* ---------- layout shell ---------- */
+  .shell{
+    display:grid;
+    grid-template-columns: 232px minmax(0,1fr);
+    max-width:1180px;
+    margin:0 auto;
+  }
+
+  nav.toc{
+    position:sticky;
+    top:0;
+    align-self:start;
+    height:100vh;
+    overflow-y:auto;
+    padding:32px 18px 32px 28px;
+    border-right:1px solid var(--line);
+  }
+  nav.toc .brand{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    margin-bottom:26px;
+  }
+  nav.toc .brand span{ color:var(--teal-deep); }
+  nav.toc ol{ list-style:none; margin:0; padding:0; counter-reset:lesson; }
+  nav.toc li{ margin-bottom:4px; }
+  nav.toc a{
+    counter-increment:lesson;
+    display:flex;
+    gap:10px;
+    align-items:baseline;
+    text-decoration:none;
+    color:var(--ink-soft);
+    font-size:0.88rem;
+    padding:6px 8px;
+    border-radius:7px;
+    transition:background .15s ease, color .15s ease;
+  }
+  nav.toc a::before{
+    content: counter(lesson, decimal-leading-zero);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.76rem;
+    color:var(--mustard-deep);
+    flex-shrink:0;
+  }
+  nav.toc a:hover{ background:var(--paper); color:var(--ink); }
+  nav.toc a.active{ background:#fff; color:var(--ink); box-shadow: inset 3px 0 0 var(--teal); }
+  nav.toc a:focus-visible, .cta:focus-visible, button:focus-visible, summary:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--teal); outline-offset:2px;
+  }
+
+  main{ min-width:0; }
+
+  section{
+    padding:64px 48px;
+    border-bottom:1px solid var(--line);
+    max-width:940px;
+  }
+  section .inner{ max-width:var(--maxw); }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:72px 48px 56px; border-bottom:1px solid var(--line); }
+  .hero .kicker{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.85rem;
+    color:var(--teal-deep);
+    margin-bottom:18px;
+  }
+  .hero h1{ font-size:2.6rem; max-width:12ch; margin-bottom:20px; font-weight:700; }
+  .hero p.lead{ max-width:52ch; color:var(--ink-soft); font-size:1.05rem; margin-bottom:34px; }
+  .cta{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--ink);
+    color:var(--paper);
+    text-decoration:none;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    padding:13px 22px;
+    border-radius:8px;
+  }
+  .cta:hover{ background:var(--teal-deep); }
+
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap:40px;
+    align-items:center;
+  }
+  @media (max-width:860px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  /* hero: kod + wynik */
+  .hero-demo{
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow: 0 18px 40px -18px rgba(20,30,24,0.45);
+  }
+  .hero-demo .src{
+    background:var(--editor);
+    color:var(--editor-text);
+    padding:20px 22px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.9rem;
+    white-space:pre;
+    overflow-x:auto;
+  }
+  .hero-demo .src .tg{ color:#7EB8D9; }
+  .hero-demo .src .at{ color:var(--mustard); }
+  .hero-demo .src .vl{ color:#D9B96A; }
+  .hero-demo .result{
+    background:#fff;
+    padding:20px 22px;
+    border-top:3px solid var(--mustard);
+  }
+  .hero-demo .result .cap{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .hero-demo .result .big{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:1.9rem;
+    color:#c1443c;
+  }
+
+  /* ---------- lesson content ---------- */
+  .lesson-num{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--mustard-deep);
+    font-size:0.85rem;
+    margin-bottom:10px;
+  }
+  section h2{ font-size:1.7rem; margin-bottom:18px; }
+  section h3{ font-size:1.05rem; margin:28px 0 10px; }
+  section p{ margin:0 0 16px; }
+  section ul, section ol.plain{ margin:0 0 18px; padding-left:20px; }
+  section li{ margin-bottom:6px; }
+
+  pre.code{
+    background:var(--editor);
+    color:var(--editor-text);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    overflow-x:auto;
+    font-size:0.88rem;
+    line-height:1.55;
+    margin:0 0 18px;
+    tab-size:2;
+  }
+  pre.code .c1{ color:#7FA88F; }  /* komentarz */
+  pre.code .kw{ color:#7EB8D9; }  /* znacznik */
+  pre.code .fn{ color:var(--mustard); } /* atrybut */
+  pre.code .st{ color:#D9B96A; }  /* wartość */
+
+  .note{
+    border-left:3px solid var(--teal);
+    background:var(--paper);
+    padding:12px 16px;
+    border-radius:0 8px 8px 0;
+    font-size:0.92rem;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+  }
+  .note strong{ color:var(--ink); }
+
+  /* wynik kodu pokazany obok */
+  .preview{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 20px;
+    margin:-6px 0 18px;
+    position:relative;
+  }
+  .preview::before{
+    content:"Tak to wygląda w przeglądarce";
+    display:block;
+    font-size:0.76rem;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+    padding-bottom:8px;
+    border-bottom:1px dashed var(--line);
+  }
+  .preview *{ max-width:100%; }
+  .preview h1, .preview h2, .preview h3{ font-family:'Times New Roman', serif; }
+  .preview p, .preview li{ font-family:'Times New Roman', serif; font-size:1rem; }
+  .preview table td, .preview table th{ font-family:'Times New Roman', serif; }
+
+  details.exercise{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 18px;
+    margin-top:8px;
+  }
+  details.exercise summary{
+    cursor:pointer;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:0.92rem;
+    color:var(--teal-deep);
+  }
+  details.exercise .answer{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px dashed var(--line);
+    font-size:0.92rem;
+  }
+  details.exercise .answer pre.code{ margin-bottom:8px; }
+
+  /* tabele opisowe w lekcjach */
+  table.ref{
+    border-collapse:collapse;
+    width:100%;
+    margin:0 0 18px;
+    font-size:0.9rem;
+    background:var(--paper);
+  }
+  table.ref th, table.ref td{
+    border:1px solid var(--line);
+    padding:8px 12px;
+    text-align:left;
+    vertical-align:top;
+  }
+  table.ref th{ background:#E3E6DB; font-family:'Space Grotesk', sans-serif; font-size:0.85rem; }
+  .table-wrap{ overflow-x:auto; }
+
+  /* ---------- piaskownica ---------- */
+  .play{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:14px;
+    margin-bottom:12px;
+  }
+  @media (max-width:760px){ .play{ grid-template-columns:1fr; } }
+  .play label{
+    display:block;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:0.85rem;
+    margin-bottom:6px;
+  }
+  .play textarea{
+    width:100%;
+    min-height:340px;
+    background:var(--editor);
+    color:var(--editor-text);
+    border:none;
+    border-radius:var(--radius);
+    padding:16px 18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.86rem;
+    line-height:1.55;
+    resize:vertical;
+    tab-size:2;
+  }
+  .play iframe{
+    width:100%;
+    min-height:340px;
+    height:340px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+  }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .btn-sec{
+    background:var(--paper);
+    color:var(--ink);
+    border:1px solid var(--line);
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:0.9rem;
+  }
+  .btn-sec:hover{ background:#fff; }
+
+  /* ---------- ściągawka ---------- */
+  .cheat-grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:14px;
+    max-width:940px;
+  }
+  @media (max-width:640px){ .cheat-grid{ grid-template-columns:1fr; } }
+  .cheat-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    min-width:0;
+  }
+  .cheat-card h4{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:0.88rem;
+    margin:0 0 8px;
+    color:var(--teal-deep);
+  }
+  .cheat-card pre{
+    margin:0;
+    color:var(--ink);
+    font-size:0.8rem;
+    line-height:1.6;
+    overflow-x:auto;
+  }
+
+  /* ---------- quiz ---------- */
+  .quiz-q{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin-bottom:14px;
+  }
+  .quiz-q p.q-text{ font-weight:600; margin-bottom:10px; }
+  .quiz-q label{ display:block; padding:8px 10px; border-radius:7px; cursor:pointer; font-size:0.94rem; }
+  .quiz-q label:hover{ background:#fff; }
+  .quiz-q input{ margin-right:8px; }
+  .quiz-q.correct{ box-shadow: inset 0 0 0 2px var(--teal); }
+  .quiz-q.incorrect{ box-shadow: inset 0 0 0 2px var(--coral); }
+  #quiz-check{
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    padding:12px 22px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:0.95rem;
+  }
+  #quiz-check:hover{ background:var(--teal-deep); }
+  #quiz-result{ margin-top:14px; font-family:'Space Grotesk', sans-serif; font-weight:600; }
+
+  footer{ padding:40px 48px 64px; color:var(--ink-soft); font-size:0.88rem; max-width:940px; }
+
+  @media (max-width:880px){
+    .shell{ grid-template-columns: 1fr; }
+    nav.toc{
+      position:sticky; top:0; height:auto;
+      display:flex; overflow-x:auto; gap:4px;
+      padding:14px 16px;
+      border-right:none; border-bottom:1px solid var(--line);
+      background:var(--bg);
+      z-index:5;
+    }
+    nav.toc .brand{ display:none; }
+    nav.toc ol{ display:flex; gap:4px; }
+    nav.toc li{ margin:0; }
+    nav.toc a{ white-space:nowrap; }
+    .hero, section{ padding:44px 22px; }
+    footer{ padding:32px 22px 48px; }
+    .hero h1{ font-size:2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <nav class="toc" aria-label="Spis lekcji">
+    <div class="brand">HTML <span>od zera</span></div>
+    <ol>
+      <li><a href="#start">Zanim zaczniesz</a></li>
+      <li><a href="#szablon">Szablon strony</a></li>
+      <li><a href="#tekst">Tekst na stronie</a></li>
+      <li><a href="#style">Stylowanie elementu</a></li>
+      <li><a href="#listy">Listy</a></li>
+      <li><a href="#linki">Linki</a></li>
+      <li><a href="#obrazy">Obrazy</a></li>
+      <li><a href="#tabele">Tabele</a></li>
+      <li><a href="#struktura">Struktura strony</a></li>
+      <li><a href="#piaskownica">Piaskownica</a></li>
+      <li><a href="#sciaga">Ściągawka</a></li>
+      <li><a href="#quiz">Quiz</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="kicker">kurs podstaw &mdash; klasa II liceum / technikum</div>
+          <h1>Zbuduj swoją pierwszą stronę internetową.</h1>
+          <p class="lead">HTML to język, w którym zapisuje się treść każdej strony w internecie. Na tym kursie napiszesz kod, otworzysz go w przeglądarce i od razu zobaczysz efekt &mdash; bez wcześniejszego doświadczenia.</p>
+          <a class="cta" href="#start">Zaczynamy ↓</a>
+        </div>
+        <div class="hero-demo" aria-hidden="true">
+          <div class="src"><span class="tg">&lt;h1</span> <span class="at">style</span>=<span class="vl">"color: crimson;"</span><span class="tg">&gt;</span>
+  Moja pierwsza strona
+<span class="tg">&lt;/h1&gt;</span></div>
+          <div class="result">
+            <div class="cap">Tak widzi to przeglądarka:</div>
+            <div class="big">Moja pierwsza strona</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="start">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 00</div>
+        <h2>Zanim zaczniesz</h2>
+        <p>HTML (<em>HyperText Markup Language</em>) nie jest językiem programowania &mdash; to <strong>język znaczników</strong>. Nie mówi komputerowi, co ma policzyć, tylko opisuje, czym jest dana treść: to jest nagłówek, to akapit, to lista, a to obrazek. Na podstawie tego opisu przeglądarka wyświetla stronę.</p>
+        <p>Strona HTML to zwykły plik tekstowy z rozszerzeniem <code>.html</code>. Do jego napisania potrzebujesz:</p>
+        <ul>
+          <li><strong>Edytora kodu</strong> &mdash; np. Visual Studio Code lub Notepad++ (nie używaj Worda, bo zapisuje dodatkowe ukryte dane).</li>
+          <li><strong>Przeglądarki</strong> &mdash; Chrome, Firefox lub Edge. Wystarczy dwukrotnie kliknąć plik <code>.html</code>, aby go otworzyć.</li>
+        </ul>
+        <p>Po każdej zmianie w kodzie <strong>zapisz plik</strong> (Ctrl + S) i <strong>odśwież stronę</strong> w przeglądarce (F5). Do szybkich prób możesz też użyć piaskownicy na końcu tego kursu.</p>
+        <h3>Jak wygląda znacznik</h3>
+        <p>Większość elementów HTML składa się ze znacznika otwierającego, treści i znacznika zamykającego:</p>
+        <pre class="code">&lt;p class="przyklad"&gt;To jest akapit tekstu.&lt;/p&gt;</pre>
+        <ul>
+          <li><code>&lt;p&gt;</code> &mdash; znacznik otwierający (nazwa w nawiasach ostrych),</li>
+          <li><code>class="przyklad"</code> &mdash; atrybut: dodatkowa informacja o elemencie, zapisana jako <code>nazwa="wartość"</code>,</li>
+          <li><code>&lt;/p&gt;</code> &mdash; znacznik zamykający (z ukośnikiem).</li>
+        </ul>
+        <p>Część znaczników nie ma treści, więc nie potrzebuje zamknięcia, np. <code>&lt;br&gt;</code>, <code>&lt;hr&gt;</code>, <code>&lt;img&gt;</code>.</p>
+      </div>
+    </section>
+
+    <section id="szablon">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 01</div>
+        <h2>Podstawowy szablon strony</h2>
+        <p>Każda strona HTML zaczyna się od tej samej struktury. Warto ją zapamiętać, bo będziesz jej używać w każdym projekcie.</p>
+        <pre class="code">&lt;!DOCTYPE html&gt;
+&lt;html lang="pl"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Moja pierwsza strona&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Cześć, świecie!&lt;/h1&gt;
+  &lt;p&gt;To jest moja pierwsza strona internetowa.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        <div class="table-wrap">
+        <table class="ref">
+          <thead><tr><th>Element</th><th>Do czego służy</th></tr></thead>
+          <tbody>
+            <tr><td><code>&lt;!DOCTYPE html&gt;</code></td><td>Informuje przeglądarkę, że to dokument w nowoczesnym HTML5. Zawsze w pierwszej linii.</td></tr>
+            <tr><td><code>&lt;html lang="pl"&gt;</code></td><td>Element główny, obejmuje całą stronę. Atrybut <code>lang</code> mówi, że treść jest po polsku.</td></tr>
+            <tr><td><code>&lt;head&gt;</code></td><td>Część „techniczna&rdquo;: informacje o stronie, które nie są wyświetlane w oknie przeglądarki.</td></tr>
+            <tr><td><code>&lt;meta charset="utf-8"&gt;</code></td><td>Ustawia kodowanie znaków. Bez niego polskie litery (ą, ę, ł, ż) mogą zamienić się w dziwne krzaczki.</td></tr>
+            <tr><td><code>&lt;title&gt;</code></td><td>Tytuł strony widoczny na karcie przeglądarki i w wynikach wyszukiwania.</td></tr>
+            <tr><td><code>&lt;body&gt;</code></td><td>Cała widoczna treść strony: teksty, obrazy, listy, tabele.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="note"><strong>Wcięcia pomagają.</strong> Przeglądarce nie przeszkadzają, ale elementy znajdujące się „w środku&rdquo; innych warto wcinać (np. 2 spacjami), żeby kod był czytelny. Zawsze zamykaj znaczniki w odwrotnej kolejności, niż je otworzyłeś.</div>
+        <details class="exercise">
+          <summary>Ćwiczenie: znajdź błąd</summary>
+          <div class="answer">
+            <pre class="code">&lt;html&gt;
+&lt;body&gt;
+  &lt;title&gt;Moja strona&lt;/title&gt;
+  &lt;h1&gt;Witaj&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+            <p style="margin:0">Brakuje <code>&lt;!DOCTYPE html&gt;</code>, sekcji <code>&lt;head&gt;</code> i <code>&lt;meta charset="utf-8"&gt;</code>. Znacznik <code>&lt;title&gt;</code> należy do <code>&lt;head&gt;</code>, a nie do <code>&lt;body&gt;</code>.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="tekst">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 02</div>
+        <h2>Tekst na stronie</h2>
+        <h3>Nagłówki i akapity</h3>
+        <p>Nagłówki mają sześć poziomów: <code>&lt;h1&gt;</code> (najważniejszy) do <code>&lt;h6&gt;</code> (najmniej ważny). Na stronie powinien być jeden <code>&lt;h1&gt;</code>. Zwykły tekst umieszczasz w akapitach <code>&lt;p&gt;</code>.</p>
+        <pre class="code">&lt;h1&gt;Tytuł strony&lt;/h1&gt;
+&lt;h2&gt;Podtytuł&lt;/h2&gt;
+&lt;p&gt;Pierwszy akapit tekstu.&lt;/p&gt;
+&lt;p&gt;Drugi akapit tekstu.&lt;/p&gt;</pre>
+        <div class="preview">
+          <h1 style="margin:0 0 6px;">Tytuł strony</h1>
+          <h2 style="margin:0 0 6px;">Podtytuł</h2>
+          <p style="margin:0 0 6px;">Pierwszy akapit tekstu.</p>
+          <p style="margin:0;">Drugi akapit tekstu.</p>
+        </div>
+        <div class="note"><strong>Spacje i enter w kodzie nie działają.</strong> Przeglądarka zamienia wiele spacji i znaków nowej linii w jedną spację. Żeby przejść do nowej linii, użyj <code>&lt;br&gt;</code>, a żeby rozdzielić tematy &mdash; osobnych akapitów.</div>
+        <h3>Formatowanie fragmentów tekstu</h3>
+        <pre class="code">&lt;p&gt;
+  Tekst &lt;strong&gt;ważny&lt;/strong&gt;, tekst &lt;em&gt;pisany kursywą&lt;/em&gt;,
+  &lt;mark&gt;zaznaczony&lt;/mark&gt;, H&lt;sub&gt;2&lt;/sub&gt;O oraz m&lt;sup&gt;2&lt;/sup&gt;.
+  &lt;br&gt;
+  Ta linia zaczyna się od nowego wiersza.
+&lt;/p&gt;
+&lt;hr&gt;</pre>
+        <div class="preview">
+          <p style="margin:0 0 8px;">Tekst <strong>ważny</strong>, tekst <em>pisany kursywą</em>, <mark>zaznaczony</mark>, H<sub>2</sub>O oraz m<sup>2</sup>.<br>Ta linia zaczyna się od nowego wiersza.</p>
+          <hr style="margin:0;">
+        </div>
+        <div class="table-wrap">
+        <table class="ref">
+          <thead><tr><th>Znacznik</th><th>Efekt</th></tr></thead>
+          <tbody>
+            <tr><td><code>&lt;strong&gt;</code></td><td>Ważny tekst (zwykle pogrubiony)</td></tr>
+            <tr><td><code>&lt;em&gt;</code></td><td>Wyróżniony tekst (zwykle pochylony)</td></tr>
+            <tr><td><code>&lt;mark&gt;</code></td><td>Tekst zaznaczony jak markerem</td></tr>
+            <tr><td><code>&lt;sub&gt;</code>, <code>&lt;sup&gt;</code></td><td>Indeks dolny i górny</td></tr>
+            <tr><td><code>&lt;br&gt;</code></td><td>Przejście do nowej linii</td></tr>
+            <tr><td><code>&lt;hr&gt;</code></td><td>Pozioma linia oddzielająca treść</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <details class="exercise">
+          <summary>Ćwiczenie: zapisz wzór</summary>
+          <div class="answer">
+            <p style="margin:0 0 8px;">Jak zapisać w HTML tekst: <strong>Wzór wody to H<sub>2</sub>O, a pole kwadratu to a<sup>2</sup>.</strong> (pogrubiony cały tekst)?</p>
+            <pre class="code">&lt;p&gt;&lt;strong&gt;Wzór wody to H&lt;sub&gt;2&lt;/sub&gt;O, a pole kwadratu to a&lt;sup&gt;2&lt;/sup&gt;.&lt;/strong&gt;&lt;/p&gt;</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="style">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 03</div>
+        <h2>Proste stylowanie elementu</h2>
+        <p>HTML opisuje <em>co</em> jest na stronie, a wygląd ustawia się za pomocą <strong>CSS</strong>. Najprostszy sposób na początek to atrybut <code>style</code>, który wpisujesz bezpośrednio w znacznik i który działa tylko na ten jeden element.</p>
+        <pre class="code">&lt;p style="color: crimson; font-size: 24px;"&gt;
+  Czerwony, duży tekst.
+&lt;/p&gt;</pre>
+        <div class="preview">
+          <p style="margin:0;color:crimson;font-size:24px;">Czerwony, duży tekst.</p>
+        </div>
+        <p>Wewnątrz atrybutu zapisujesz pary <code>właściwość: wartość;</code>. Każdą parę kończysz średnikiem, a kolejne wpisujesz jedna po drugiej.</p>
+        <div class="table-wrap">
+        <table class="ref">
+          <thead><tr><th>Właściwość</th><th>Co zmienia</th><th>Przykład</th></tr></thead>
+          <tbody>
+            <tr><td><code>color</code></td><td>Kolor tekstu</td><td><code>color: navy;</code></td></tr>
+            <tr><td><code>background-color</code></td><td>Kolor tła</td><td><code>background-color: #ffe08a;</code></td></tr>
+            <tr><td><code>font-size</code></td><td>Wielkość czcionki</td><td><code>font-size: 20px;</code></td></tr>
+            <tr><td><code>font-family</code></td><td>Rodzaj czcionki</td><td><code>font-family: Arial, sans-serif;</code></td></tr>
+            <tr><td><code>font-weight</code></td><td>Grubość (pogrubienie)</td><td><code>font-weight: bold;</code></td></tr>
+            <tr><td><code>text-align</code></td><td>Wyrównanie tekstu</td><td><code>text-align: center;</code></td></tr>
+            <tr><td><code>border</code></td><td>Ramka</td><td><code>border: 2px solid black;</code></td></tr>
+            <tr><td><code>padding</code></td><td>Odstęp tekstu od krawędzi ramki</td><td><code>padding: 10px;</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <h3>Jak podawać kolory</h3>
+        <ul>
+          <li>Po angielsku: <code>red</code>, <code>blue</code>, <code>green</code>, <code>orange</code>…</li>
+          <li>Kodem szesnastkowym: <code>#ff0000</code> (czerwony), <code>#1f6e63</code> (ciemna zieleń)…</li>
+          <li>Funkcją <code>rgb()</code>: <code>rgb(255, 0, 0)</code> &mdash; ilość czerwonego, zielonego i niebieskiego od 0 do 255.</li>
+        </ul>
+        <h3>Przykład połączony</h3>
+        <pre class="code">&lt;h2 style="text-align: center; color: white; background-color: teal; padding: 12px;"&gt;
+  Wycieczka klasowa
+&lt;/h2&gt;</pre>
+        <div class="preview">
+          <h2 style="text-align:center;color:white;background-color:teal;padding:12px;margin:0;">Wycieczka klasowa</h2>
+        </div>
+        <div class="note"><strong>Co dalej?</strong> Stylowanie każdego elementu osobno jest męczące &mdash; dlatego w prawdziwych projektach style zapisuje się w osobnym pliku <code>.css</code> i stosuje do wielu elementów naraz. To temat na kolejny kurs.</div>
+        <details class="exercise">
+          <summary>Ćwiczenie: stwórz baner</summary>
+          <div class="answer">
+            <p style="margin:0 0 8px;">Napisz akapit z tekstem „Promocja!&rdquo;, który ma żółte tło, ciemnoczerwony kolor tekstu, pogrubienie i jest wyśrodkowany.</p>
+            <pre class="code">&lt;p style="background-color: yellow; color: darkred; font-weight: bold; text-align: center;"&gt;
+  Promocja!
+&lt;/p&gt;</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="listy">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 04</div>
+        <h2>Listy</h2>
+        <p>Listy pozwalają uporządkować informacje. Każdy punkt listy to element <code>&lt;li&gt;</code> (<em>list item</em>) wewnątrz znacznika, który określa rodzaj listy.</p>
+        <h3>Lista nienumerowana &mdash; &lt;ul&gt;</h3>
+        <pre class="code">&lt;ul&gt;
+  &lt;li&gt;Chleb&lt;/li&gt;
+  &lt;li&gt;Masło&lt;/li&gt;
+  &lt;li&gt;Ser&lt;/li&gt;
+&lt;/ul&gt;</pre>
+        <div class="preview">
+          <ul style="margin:0;"><li>Chleb</li><li>Masło</li><li>Ser</li></ul>
+        </div>
+        <h3>Lista numerowana &mdash; &lt;ol&gt;</h3>
+        <pre class="code">&lt;ol&gt;
+  &lt;li&gt;Włącz komputer&lt;/li&gt;
+  &lt;li&gt;Otwórz edytor&lt;/li&gt;
+  &lt;li&gt;Napisz kod&lt;/li&gt;
+&lt;/ol&gt;</pre>
+        <div class="preview">
+          <ol style="margin:0;"><li>Włącz komputer</li><li>Otwórz edytor</li><li>Napisz kod</li></ol>
+        </div>
+        <p>Rodzaj numeracji zmienisz atrybutem <code>type</code> (np. <code>type="A"</code> daje A, B, C…), a punktora w <code>&lt;ul&gt;</code> właściwością <code>list-style-type</code> w <code>style</code> (np. <code>circle</code>, <code>square</code>).</p>
+        <h3>Listy zagnieżdżone</h3>
+        <p>Listę możesz umieścić <em>wewnątrz</em> elementu <code>&lt;li&gt;</code>, tworząc podpunkty.</p>
+        <pre class="code">&lt;ul&gt;
+  &lt;li&gt;Owoce
+    &lt;ul&gt;
+      &lt;li&gt;Jabłko&lt;/li&gt;
+      &lt;li&gt;Gruszka&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;Warzywa&lt;/li&gt;
+&lt;/ul&gt;</pre>
+        <div class="preview">
+          <ul style="margin:0;"><li>Owoce<ul><li>Jabłko</li><li>Gruszka</li></ul></li><li>Warzywa</li></ul>
+        </div>
+        <details class="exercise">
+          <summary>Ćwiczenie: plan dnia</summary>
+          <div class="answer">
+            <p style="margin:0 0 8px;">Utwórz listę numerowaną z trzema lekcjami, a pod lekcją „Informatyka&rdquo; dodaj nienumerowaną listę tematów „HTML&rdquo; i „Python&rdquo;.</p>
+            <pre class="code">&lt;ol&gt;
+  &lt;li&gt;Matematyka&lt;/li&gt;
+  &lt;li&gt;Informatyka
+    &lt;ul&gt;
+      &lt;li&gt;HTML&lt;/li&gt;
+      &lt;li&gt;Python&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;Język polski&lt;/li&gt;
+&lt;/ol&gt;</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="linki">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 05</div>
+        <h2>Linki</h2>
+        <p>Linki (hiperłącza) to to, co czyni internet siecią. Tworzysz je znacznikiem <code>&lt;a&gt;</code> (<em>anchor</em>), a adres docelowy wpisujesz w atrybut <code>href</code>.</p>
+        <pre class="code">&lt;a href="https://pl.wikipedia.org"&gt;Przejdź do Wikipedii&lt;/a&gt;</pre>
+        <h3>Rodzaje adresów</h3>
+        <pre class="code">&lt;!-- adres bezwzględny: pełny adres w internecie --&gt;
+&lt;a href="https://www.google.pl"&gt;Google&lt;/a&gt;
+
+&lt;!-- adres względny: plik w tym samym folderze --&gt;
+&lt;a href="kontakt.html"&gt;Kontakt&lt;/a&gt;
+
+&lt;!-- plik w podfolderze --&gt;
+&lt;a href="galeria/zdjecia.html"&gt;Galeria&lt;/a&gt;
+
+&lt;!-- adres e-mail --&gt;
+&lt;a href="mailto:jan@example.com"&gt;Napisz do mnie&lt;/a&gt;</pre>
+        <h3>Otwieranie w nowej karcie</h3>
+        <pre class="code">&lt;a href="https://pl.wikipedia.org" target="_blank" rel="noopener"&gt;Wikipedia&lt;/a&gt;</pre>
+        <p>Atrybut <code>target="_blank"</code> otwiera link w nowej karcie. Dodawaj do niego <code>rel="noopener"</code> &mdash; to zabezpieczenie, o którym dobrze pamiętać.</p>
+        <h3>Linki wewnątrz strony (kotwice)</h3>
+        <p>Element z atrybutem <code>id</code> możesz wskazać w linku znakiem <code>#</code>. Tak działa spis treści tej strony.</p>
+        <pre class="code">&lt;a href="#koniec"&gt;Przejdź na dół strony&lt;/a&gt;
+...
+&lt;h2 id="koniec"&gt;Koniec strony&lt;/h2&gt;</pre>
+        <div class="note"><strong>Komentarze w HTML</strong> zapisujesz między <code>&lt;!--</code> i <code>--&gt;</code>. Przeglądarka ich nie wyświetla &mdash; służą do notatek dla programisty.</div>
+        <details class="exercise">
+          <summary>Ćwiczenie: link do kontaktu</summary>
+          <div class="answer">
+            <p style="margin:0 0 8px;">Napisz link o treści „Zobacz stronę szkoły&rdquo; do adresu <code>https://www.example.com</code>, otwierający się w nowej karcie.</p>
+            <pre class="code">&lt;a href="https://www.example.com" target="_blank" rel="noopener"&gt;Zobacz stronę szkoły&lt;/a&gt;</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="obrazy">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 06</div>
+        <h2>Obrazy</h2>
+        <p>Obrazy wstawiasz znacznikiem <code>&lt;img&gt;</code>. Nie ma on treści ani znacznika zamykającego &mdash; wszystko określają atrybuty.</p>
+        <pre class="code">&lt;img src="kot.jpg" alt="Szary kot śpiący na parapecie" width="300"&gt;</pre>
+        <div class="table-wrap">
+        <table class="ref">
+          <thead><tr><th>Atrybut</th><th>Znaczenie</th></tr></thead>
+          <tbody>
+            <tr><td><code>src</code></td><td>Ścieżka do pliku z obrazem (może być względna, np. <code>obrazy/kot.jpg</code>, lub pełny adres).</td></tr>
+            <tr><td><code>alt</code></td><td>Tekst alternatywny. Pojawia się, gdy obraz się nie wczyta, i czytają go programy dla osób niewidomych. <strong>Obowiązkowy.</strong></td></tr>
+            <tr><td><code>width</code>, <code>height</code></td><td>Szerokość i wysokość w pikselach. Zwykle wystarczy podać jedną, a proporcje zachowają się same.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="note"><strong>Plik musi leżeć tam, gdzie wskazuje <code>src</code>.</strong> Najprościej trzymać plik <code>.html</code> i obrazy w jednym folderze. Najczęstszy błąd początkujących to literówka w nazwie lub pominięcie rozszerzenia (<code>.jpg</code>, <code>.png</code>, <code>.webp</code>, <code>.svg</code>).</div>
+        <h3>Obraz z podpisem</h3>
+        <pre class="code">&lt;figure&gt;
+  &lt;img src="kot.jpg" alt="Szary kot" width="300"&gt;
+  &lt;figcaption&gt;Mój kot Mruczek&lt;/figcaption&gt;
+&lt;/figure&gt;</pre>
+        <h3>Obraz jako link</h3>
+        <pre class="code">&lt;a href="https://pl.wikipedia.org"&gt;
+  &lt;img src="logo.png" alt="Logo Wikipedii" width="100"&gt;
+&lt;/a&gt;</pre>
+        <details class="exercise">
+          <summary>Ćwiczenie: wstaw obraz</summary>
+          <div class="answer">
+            <p style="margin:0 0 8px;">Wstaw obraz <code>szkola.png</code> z folderu <code>img</code>, o szerokości 400 px i opisie „Budynek szkoły&rdquo;.</p>
+            <pre class="code">&lt;img src="img/szkola.png" alt="Budynek szkoły" width="400"&gt;</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="tabele">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 07</div>
+        <h2>Tabele</h2>
+        <p>Tabele służą do prezentowania danych w wierszach i kolumnach (nie do układania wyglądu strony). Budujesz je z kilku znaczników:</p>
+        <ul>
+          <li><code>&lt;table&gt;</code> &mdash; cała tabela,</li>
+          <li><code>&lt;tr&gt;</code> &mdash; wiersz (<em>table row</em>),</li>
+          <li><code>&lt;th&gt;</code> &mdash; komórka nagłówkowa (pogrubiona i wyśrodkowana),</li>
+          <li><code>&lt;td&gt;</code> &mdash; zwykła komórka z danymi.</li>
+        </ul>
+        <pre class="code">&lt;table style="border-collapse: collapse;"&gt;
+  &lt;tr&gt;
+    &lt;th style="border: 1px solid black;"&gt;Imię&lt;/th&gt;
+    &lt;th style="border: 1px solid black;"&gt;Klasa&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td style="border: 1px solid black;"&gt;Anna&lt;/td&gt;
+    &lt;td style="border: 1px solid black;"&gt;2A&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td style="border: 1px solid black;"&gt;Piotr&lt;/td&gt;
+    &lt;td style="border: 1px solid black;"&gt;2B&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</pre>
+        <div class="preview">
+          <table style="border-collapse:collapse;">
+            <tr><th style="border:1px solid black;padding:4px 10px;">Imię</th><th style="border:1px solid black;padding:4px 10px;">Klasa</th></tr>
+            <tr><td style="border:1px solid black;padding:4px 10px;">Anna</td><td style="border:1px solid black;padding:4px 10px;">2A</td></tr>
+            <tr><td style="border:1px solid black;padding:4px 10px;">Piotr</td><td style="border:1px solid black;padding:4px 10px;">2B</td></tr>
+          </table>
+        </div>
+        <div class="note"><strong>Bez stylu tabela nie ma ramek.</strong> Ramki dodajemy właściwością <code>border</code>, a <code>border-collapse: collapse</code> skleja je w jedną linię. Powtarzanie stylu w każdej komórce jest żmudne &mdash; w kolejnym kursie nauczysz się robić to jednym zapisem w CSS.</div>
+        <h3>Łączenie komórek</h3>
+        <p>Komórkę można rozciągnąć na kilka kolumn atrybutem <code>colspan</code> albo na kilka wierszy atrybutem <code>rowspan</code>.</p>
+        <pre class="code">&lt;tr&gt;
+  &lt;th colspan="2"&gt;Dane ucznia&lt;/th&gt;
+&lt;/tr&gt;</pre>
+        <h3>Porządna struktura tabeli</h3>
+        <p>W większych tabelach dobrze jest wydzielić nagłówek (<code>&lt;thead&gt;</code>), treść (<code>&lt;tbody&gt;</code>) oraz dodać tytuł (<code>&lt;caption&gt;</code>).</p>
+        <pre class="code">&lt;table&gt;
+  &lt;caption&gt;Oceny z informatyki&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th&gt;Uczeń&lt;/th&gt;&lt;th&gt;Ocena&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Anna&lt;/td&gt;&lt;td&gt;5&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</pre>
+        <details class="exercise">
+          <summary>Ćwiczenie: plan lekcji</summary>
+          <div class="answer">
+            <p style="margin:0 0 8px;">Zbuduj tabelę o dwóch kolumnach („Godzina&rdquo;, „Przedmiot&rdquo;) i dwóch wierszach danych: 8:00 &ndash; Matematyka, 8:55 &ndash; Informatyka.</p>
+            <pre class="code">&lt;table&gt;
+  &lt;tr&gt;&lt;th&gt;Godzina&lt;/th&gt;&lt;th&gt;Przedmiot&lt;/th&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;8:00&lt;/td&gt;&lt;td&gt;Matematyka&lt;/td&gt;&lt;/tr&gt;
+  &lt;tr&gt;&lt;td&gt;8:55&lt;/td&gt;&lt;td&gt;Informatyka&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="struktura">
+      <div class="inner">
+        <div class="lesson-num">Lekcja 08</div>
+        <h2>Struktura strony i znaki specjalne</h2>
+        <p>Gdy masz już teksty, listy, obrazy i tabele, trzeba je uporządkować w bloki. Służą do tego znaczniki grupujące.</p>
+        <h3>Znaczniki grupujące</h3>
+        <ul>
+          <li><code>&lt;div&gt;</code> &mdash; blok „bez znaczenia&rdquo;, pojemnik na inne elementy (zajmuje całą szerokość),</li>
+          <li><code>&lt;span&gt;</code> &mdash; mały pojemnik w linii, np. do pokolorowania jednego słowa w akapicie.</li>
+        </ul>
+        <pre class="code">&lt;div style="background-color: #eee; padding: 10px;"&gt;
+  &lt;p&gt;W tym akapicie jedno słowo jest &lt;span style="color: red;"&gt;czerwone&lt;/span&gt;.&lt;/p&gt;
+&lt;/div&gt;</pre>
+        <div class="preview">
+          <div style="background-color:#eee;padding:10px;"><p style="margin:0;">W tym akapicie jedno słowo jest <span style="color:red;">czerwone</span>.</p></div>
+        </div>
+        <h3>Znaczniki semantyczne</h3>
+        <p>HTML5 oferuje znaczniki, które nazywają części strony. Wyglądają jak <code>&lt;div&gt;</code>, ale mówią, czym jest dany fragment &mdash; co pomaga wyszukiwarkom i czytnikom ekranu.</p>
+        <pre class="code">&lt;body&gt;
+  &lt;header&gt;
+    &lt;h1&gt;Mój blog&lt;/h1&gt;
+    &lt;nav&gt;
+      &lt;a href="index.html"&gt;Start&lt;/a&gt;
+      &lt;a href="kontakt.html"&gt;Kontakt&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;section&gt;
+      &lt;h2&gt;Pierwszy wpis&lt;/h2&gt;
+      &lt;p&gt;Treść wpisu...&lt;/p&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;&amp;copy; 2026 Jan Kowalski&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;</pre>
+        <div class="table-wrap">
+        <table class="ref">
+          <thead><tr><th>Znacznik</th><th>Znaczenie</th></tr></thead>
+          <tbody>
+            <tr><td><code>&lt;header&gt;</code></td><td>Nagłówek strony lub sekcji (np. logo, tytuł)</td></tr>
+            <tr><td><code>&lt;nav&gt;</code></td><td>Menu nawigacyjne</td></tr>
+            <tr><td><code>&lt;main&gt;</code></td><td>Główna treść strony (jeden na stronę)</td></tr>
+            <tr><td><code>&lt;section&gt;</code></td><td>Wydzielona część treści z własnym nagłówkiem</td></tr>
+            <tr><td><code>&lt;footer&gt;</code></td><td>Stopka (autor, prawa autorskie, kontakt)</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <h3>Znaki specjalne</h3>
+        <p>Znaki <code>&lt;</code> i <code>&gt;</code> mają w HTML specjalne znaczenie. Żeby je wyświetlić jako zwykły tekst, użyj <strong>encji</strong>:</p>
+        <div class="table-wrap">
+        <table class="ref">
+          <thead><tr><th>Zapis</th><th>Wynik</th></tr></thead>
+          <tbody>
+            <tr><td><code>&amp;lt;</code></td><td>&lt;</td></tr>
+            <tr><td><code>&amp;gt;</code></td><td>&gt;</td></tr>
+            <tr><td><code>&amp;amp;</code></td><td>&amp;</td></tr>
+            <tr><td><code>&amp;copy;</code></td><td>&copy;</td></tr>
+            <tr><td><code>&amp;nbsp;</code></td><td>spacja nierozdzielająca</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <details class="exercise">
+          <summary>Ćwiczenie: szkielet strony</summary>
+          <div class="answer">
+            <p style="margin:0 0 8px;">Jak wygląda minimalny szkielet strony z nagłówkiem <code>&lt;header&gt;</code> zawierającym <code>&lt;h1&gt;</code>, głównym blokiem <code>&lt;main&gt;</code> z jednym akapitem i stopką <code>&lt;footer&gt;</code>?</p>
+            <pre class="code">&lt;header&gt;&lt;h1&gt;Tytuł&lt;/h1&gt;&lt;/header&gt;
+&lt;main&gt;&lt;p&gt;Treść strony.&lt;/p&gt;&lt;/main&gt;
+&lt;footer&gt;&lt;p&gt;Autor: Jan&lt;/p&gt;&lt;/footer&gt;</pre>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="piaskownica">
+      <div class="inner" style="max-width:940px">
+        <div class="lesson-num">Wypróbuj sam</div>
+        <h2>Piaskownica</h2>
+        <p>Zmieniaj kod po lewej &mdash; wynik po prawej odświeża się na bieżąco. Tutaj nic nie możesz zepsuć. Przycisk „Przywróć przykład&rdquo; wraca do kodu startowego.</p>
+        <div class="play">
+          <div>
+            <label for="editor">Kod HTML</label>
+            <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          </div>
+          <div>
+            <label for="output">Wynik</label>
+            <iframe id="output" title="Podgląd strony" sandbox=""></iframe>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-sec" id="reset-btn" type="button">Przywróć przykład</button>
+        </div>
+        <p style="margin-top:14px;font-size:0.9rem;color:var(--ink-soft)">Piaskownica nie wczytuje plików z Twojego komputera, więc obrazy testuj na własnej stronie w folderze z plikami.</p>
+      </div>
+    </section>
+
+    <section id="sciaga">
+      <div class="inner">
+        <div class="lesson-num">Podsumowanie</div>
+        <h2>Ściągawka</h2>
+        <p>Wszystkie najważniejsze znaczniki z kursu w jednym miejscu.</p>
+      </div>
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <h4>Szablon strony</h4>
+          <pre class="code-plain">&lt;!DOCTYPE html&gt;
+&lt;html lang="pl"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Tytuł&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  ...
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+        <div class="cheat-card">
+          <h4>Tekst</h4>
+          <pre class="code-plain">&lt;h1&gt;...&lt;/h1&gt;  do  &lt;h6&gt;
+&lt;p&gt;akapit&lt;/p&gt;
+&lt;strong&gt; &lt;em&gt; &lt;mark&gt;
+&lt;sub&gt; &lt;sup&gt;
+&lt;br&gt;  &lt;hr&gt;</pre>
+        </div>
+        <div class="cheat-card">
+          <h4>Styl na elemencie</h4>
+          <pre class="code-plain">style="color: red;
+  background-color: yellow;
+  font-size: 20px;
+  text-align: center;
+  border: 1px solid black;"</pre>
+        </div>
+        <div class="cheat-card">
+          <h4>Listy</h4>
+          <pre class="code-plain">&lt;ul&gt;  &lt;li&gt;punkt&lt;/li&gt;  &lt;/ul&gt;
+&lt;ol&gt;  &lt;li&gt;punkt&lt;/li&gt;  &lt;/ol&gt;</pre>
+        </div>
+        <div class="cheat-card">
+          <h4>Linki</h4>
+          <pre class="code-plain">&lt;a href="adres"&gt;tekst&lt;/a&gt;
+&lt;a href="plik.html"&gt;..&lt;/a&gt;
+&lt;a href="#id"&gt;..&lt;/a&gt;
+&lt;a href="mailto:x@y.pl"&gt;..&lt;/a&gt;
+target="_blank" rel="noopener"</pre>
+        </div>
+        <div class="cheat-card">
+          <h4>Obrazy</h4>
+          <pre class="code-plain">&lt;img src="plik.jpg"
+     alt="opis"
+     width="300"&gt;</pre>
+        </div>
+        <div class="cheat-card">
+          <h4>Tabele</h4>
+          <pre class="code-plain">&lt;table&gt;
+  &lt;tr&gt;
+    &lt;th&gt;nagłówek&lt;/th&gt;
+    &lt;td&gt;komórka&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;
+colspan="2"   rowspan="2"</pre>
+        </div>
+        <div class="cheat-card">
+          <h4>Struktura</h4>
+          <pre class="code-plain">&lt;header&gt; &lt;nav&gt; &lt;main&gt;
+&lt;section&gt; &lt;footer&gt;
+&lt;div&gt;  &lt;span&gt;
+&lt;!-- komentarz --&gt;</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="quiz">
+      <div class="inner" style="max-width:940px">
+        <div class="lesson-num">Sprawdź się</div>
+        <h2>Quiz końcowy</h2>
+        <p>Sześć pytań podsumowujących cały kurs.</p>
+
+        <div class="quiz-q" data-correct="b">
+          <p class="q-text">1. Gdzie umieszczasz znacznik <code>&lt;title&gt;</code>, który wyświetla nazwę strony na karcie przeglądarki?</p>
+          <label><input type="radio" name="q1" value="a"> W sekcji <code>&lt;body&gt;</code></label>
+          <label><input type="radio" name="q1" value="b"> W sekcji <code>&lt;head&gt;</code></label>
+          <label><input type="radio" name="q1" value="c"> Przed znacznikiem <code>&lt;!DOCTYPE html&gt;</code></label>
+        </div>
+
+        <div class="quiz-q" data-correct="a">
+          <p class="q-text">2. Do czego służy <code>&lt;meta charset="utf-8"&gt;</code>?</p>
+          <label><input type="radio" name="q2" value="a"> Do poprawnego wyświetlania znaków, np. polskich liter</label>
+          <label><input type="radio" name="q2" value="b"> Do ustawienia koloru tekstu</label>
+          <label><input type="radio" name="q2" value="c"> Do dodania obrazka tła</label>
+        </div>
+
+        <div class="quiz-q" data-correct="c">
+          <p class="q-text">3. Który zapis zmieni kolor akapitu na zielony?</p>
+          <label><input type="radio" name="q3" value="a"> <code>&lt;p color="green"&gt;</code></label>
+          <label><input type="radio" name="q3" value="b"> <code>&lt;p style="green"&gt;</code></label>
+          <label><input type="radio" name="q3" value="c"> <code>&lt;p style="color: green;"&gt;</code></label>
+        </div>
+
+        <div class="quiz-q" data-correct="b">
+          <p class="q-text">4. Który znacznik tworzy listę numerowaną?</p>
+          <label><input type="radio" name="q4" value="a"> <code>&lt;ul&gt;</code></label>
+          <label><input type="radio" name="q4" value="b"> <code>&lt;ol&gt;</code></label>
+          <label><input type="radio" name="q4" value="c"> <code>&lt;li&gt;</code></label>
+        </div>
+
+        <div class="quiz-q" data-correct="a">
+          <p class="q-text">5. Po co w znaczniku <code>&lt;img&gt;</code> atrybut <code>alt</code>?</p>
+          <label><input type="radio" name="q5" value="a"> Zawiera tekst alternatywny, który zastępuje obraz, gdy się nie wyświetli, i opisuje go osobom niewidomym</label>
+          <label><input type="radio" name="q5" value="b"> Określa ścieżkę do pliku z obrazem</label>
+          <label><input type="radio" name="q5" value="c"> Ustawia szerokość obrazu</label>
+        </div>
+
+        <div class="quiz-q" data-correct="c">
+          <p class="q-text">6. Który atrybut połączy dwie sąsiednie komórki tabeli w jedną, w poziomie?</p>
+          <label><input type="radio" name="q6" value="a"> <code>rowspan="2"</code></label>
+          <label><input type="radio" name="q6" value="b"> <code>merge="2"</code></label>
+          <label><input type="radio" name="q6" value="c"> <code>colspan="2"</code></label>
+        </div>
+
+        <button id="quiz-check" type="button">Sprawdź wynik</button>
+        <div id="quiz-result" role="status"></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Kurs obejmuje podstawy tworzenia stron w HTML5: strukturę dokumentu, formatowanie tekstu, proste style, listy, hiperłącza, obrazy, tabele oraz znaczniki grupujące i semantyczne.</p>
+      <p>Kolejny krok: osobny plik CSS (selektory, klasy, kolory i marginesy), formularze oraz układ strony.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // --- kolorowanie składni HTML w blokach kodu ---
+  function highlightHTML(src){
+    const esc = src.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return esc.replace(
+      /(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?[\w!]+)|([\w-]+)=("[^"]*")/g,
+      (m, comment, tag, attr, val) => {
+        if (comment) return '<span class="c1">' + comment + '</span>';
+        if (tag)     return '<span class="kw">' + tag + '</span>';
+        return '<span class="fn">' + attr + '</span>=<span class="st">' + val + '</span>';
+      }
+    );
+  }
+  document.querySelectorAll('pre.code').forEach(pre => {
+    pre.innerHTML = highlightHTML(pre.textContent);
+  });
+  document.querySelectorAll('pre.code-plain').forEach(pre => {
+    pre.innerHTML = highlightHTML(pre.textContent);
+  });
+
+  // --- podświetlanie aktywnej lekcji w spisie ---
+  const links = document.querySelectorAll('nav.toc a');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const link = document.querySelector('nav.toc a[href="#' + entry.target.id + '"]');
+      if (!link) return;
+      links.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  links.forEach(l => {
+    const s = document.querySelector(l.getAttribute('href'));
+    if (s) io.observe(s);
+  });
+
+  // --- piaskownica ---
+  const starter = `<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Moja strona</title>
+</head>
+<body>
+  <h1 style="color: teal;">Cześć!</h1>
+  <p>To jest <strong>moja pierwsza</strong> strona.</p>
+
+  <ul>
+    <li>Punkt pierwszy</li>
+    <li>Punkt drugi</li>
+  </ul>
+
+  <table style="border-collapse: collapse;">
+    <tr>
+      <th style="border: 1px solid black;">Imię</th>
+      <th style="border: 1px solid black;">Klasa</th>
+    </tr>
+    <tr>
+      <td style="border: 1px solid black;">Anna</td>
+      <td style="border: 1px solid black;">2A</td>
+    </tr>
+  </table>
+</body>
+</html>`;
+  const editor = document.getElementById('editor');
+  const output = document.getElementById('output');
+  function render(){ output.srcdoc = editor.value; }
+  editor.value = starter;
+  render();
+  editor.addEventListener('input', render);
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    editor.value = starter;
+    render();
+  });
+  // Tab wstawia wcięcie zamiast przeskakiwać do innego elementu
+  editor.addEventListener('keydown', e => {
+    if (e.key === 'Tab'){
+      e.preventDefault();
+      const s = editor.selectionStart, end = editor.selectionEnd;
+      editor.value = editor.value.slice(0, s) + '  ' + editor.value.slice(end);
+      editor.selectionStart = editor.selectionEnd = s + 2;
+      render();
+    }
+  });
+
+  // --- quiz ---
+  document.getElementById('quiz-check').addEventListener('click', () => {
+    const questions = document.querySelectorAll('.quiz-q');
+    let score = 0;
+    questions.forEach(q => {
+      const checked = q.querySelector('input:checked');
+      q.classList.remove('correct', 'incorrect');
+      if (checked && checked.value === q.dataset.correct){
+        score++;
+        q.classList.add('correct');
+      } else {
+        q.classList.add('incorrect');
+      }
+    });
+    const total = questions.length;
+    document.getElementById('quiz-result').textContent =
+      'Wynik: ' + score + ' / ' + total +
+      (score === total ? ' — komplet! 🎉' : score >= total - 1 ? ' — bardzo dobrze!' : ' — wróć do lekcji i spróbuj ponownie.');
+  });
+</script>
+
+</body>
+</html>
